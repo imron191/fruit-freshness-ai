@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>FruitCheck AI - Predict</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ตั้งค่าเริ่มต้น */
+    :root {
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', 'Prompt', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* 📌 ระบบ Tabs สลับหน้า */
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #e2e8f0;
+      padding: 0.5rem;
+      border-radius: 12px;
+      width: fit-content;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      padding: 0.6rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    /* 📌 ซ่อน/แสดง หน้าย่อย */
+    .view-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: var(--radius);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      color: var(--text-main);
+    }
+
+    /* ป้ายกำกับ (Chips) */
+    .chips {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .chip {
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+    .chip.apple { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .chip.banana { background: #fefce8; color: #854d0e; border-color: #fef08a; }
+    .chip.orange { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+
+    /* พื้นที่อัปโหลด */
+    .drop {
+      border: 2px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      background: #f8fafc;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+    }
+    .drop:hover { border-color: var(--primary); background: #ecfdf5; }
+    .drop .icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .drop p { color: var(--text-muted); margin-bottom: 1rem; }
+    .drop small { display: block; margin-top: 1rem; color: #94a3b8; font-size: 0.75rem; }
+
+    .preview { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    #previewImg { max-width: 100%; border-radius: 12px; display: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    #previewImg[src] { display: block; }
+
+    /* ปุ่ม (Buttons) */
+    .btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn:hover:not(:disabled) { background: #cbd5e1; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn.primary { background: var(--primary); color: white; width: 100%; padding: 0.8rem; font-size: 1.05rem; }
+    .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn.danger { background: var(--danger); color: white; }
+    .btn.danger:hover:not(:disabled) { background: var(--danger-hover); }
+
+    /* ส่วนของกล้อง */
+    .camera-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    .camera-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .camera-actions .btn { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+    
+    .camera-view {
+      position: relative;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      margin-bottom: 1rem;
+    }
+    video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    #canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+    .camera-hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); color: white; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.8rem; white-space: nowrap; z-index: 20; }
+
+    .camera-controls { background: #f1f5f9; padding: 1rem; border-radius: 12px; display: grid; gap: 0.5rem; }
+    .label { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); }
+    .select { width: 100%; padding: 0.5rem; border-radius: 6px; border: 1px solid #cbd5e1; font-family: inherit; }
+    .mini-note { font-size: 0.75rem; color: #64748b; margin-top: 0.5rem; background: #e2e8f0; padding: 0.5rem; border-radius: 6px; text-align: center; }
+
+    /* ผลลัพธ์ (Results) */
+    .result-card { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+    .row { display: flex; align-items: flex-start; gap: 1rem; }
+    .check { background: var(--primary); color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+    .grow { flex-grow: 1; }
+    .title { font-weight: 600; font-size: 1.1rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    .badge { background: var(--primary); color: white; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; }
+    .sub { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.4rem; color: var(--text-muted); }
+    .sub b { color: var(--text-main); }
+    .bar { background: var(--border); height: 8px; border-radius: 4px; overflow: hidden; margin-top: 0.5rem; margin-bottom: 1rem; }
+    .bar-fill { background: var(--primary); height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+    .bar-fill.danger { background: var(--danger); }
+    .prob { margin-bottom: 1.2rem; }
+    .prob-row { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 500; }
+    .tip { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 1rem; border-radius: 0 8px 8px 0; margin-top: 2rem; }
+    .tip b { color: #1e3a8a; display: block; margin-bottom: 0.25rem; }
+    .tip p { font-size: 0.85rem; color: #1e40af; }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('upload')">📤 Upload Image</button>
+      <button class="tab-btn" onclick="switchTab('camera')">📸 Camera Detect</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        
+        <div id="uploadView" class="view-section active">
+          <h2>Upload Image</h2>
+          <div class="chips">
+            <span class="chip apple">🍏 Apple</span>
+            <span class="chip banana">🍌 Banana</span>
+            <span class="chip orange">🍊 Orange</span>
+          </div>
+
+          <div class="drop" id="drop">
+            <input type="file" id="file" accept="image/*" hidden />
+            <div class="drop-inner">
+              <div class="icon">☁️</div>
+              <p>Drag & drop your image here or</p>
+              <button class="btn" id="browse" type="button">Browse Files</button>
+              <small>Supported: JPG, JPEG, PNG, JFIF</small>
+            </div>
+          </div>
+
+          <div class="preview">
+            <img id="previewImg" alt="preview" />
+            <button class="btn danger" id="removeBtn" type="button" style="display:none;">✖ Remove Image</button>
+          </div>
+
+          <button class="btn primary" id="analyzeBtn" disabled type="button">Analyze Image →</button>
+        </div>
+
+        <div id="cameraView" class="view-section">
+          <div class="camera-head">
+            <h2>📸 Camera</h2>
+            <div class="camera-actions">
+                <button class="btn" id="startCam" type="button">Start</button>
+                <button class="btn" id="snap" type="button" disabled>Capture</button>
+                <button class="btn danger" id="stopCam" type="button" disabled>Stop</button>
+            </div>
+            <div class="camera-actions" style="margin-top: 0.5rem; width: 100%;">
+                <button class="btn primary" id="liveOn" type="button" disabled style="flex:1;">Live Detect</button>
+                <button class="btn" id="liveOff" type="button" disabled style="flex:1;">Stop Live</button>
+            </div>
+          </div>
+          
+          <div class="camera-grid">
+            <div class="camera-view">
+              <video id="cam" autoplay playsinline muted></video>
+              <canvas id="canvas"></canvas>
+              <div class="camera-hint" id="camHint">Tip: ให้ผลไม้ชัด อยู่กลางภาพ แสงสว่างพอ</div>
+            </div>
+
+            <div class="camera-controls">
+              <label class="label">Resolution</label>
+              <select id="res" class="select">
+                <option value="640x480">640×480 (เร็ว)</option>
+                <option value="1280x720" selected>1280×720 (แนะนำ)</option>
+                <option value="1920x1080">1920×1080 (ชัด)</option>
+              </select>
+
+              <label class="label">Camera</label>
+              <select id="camSelect" class="select" disabled>
+                <option>Default</option>
+              </select>
+
+              <button class="btn" id="flip" type="button" disabled>🔄 Switch Camera</button>
+
+              <div class="mini-note">
+                💻 ใช้งานบนโน้ตบุ๊ก: แนะนำ 1280×720 เพื่อความสมดุล
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="card">
+        <h2>Results</h2>
+
+        <div class="result-card">
+          <div class="row">
+            <span class="check">✓</span>
+            <div class="grow">
+              <div class="title">
+                Classification
+                <span class="badge" id="badge">Pending</span>
+              </div>
+
+              <div class="sub">
+                <span>Fruit</span>
+                <b id="fruitText">-</b>
+              </div>
+
+              <div class="sub">
+                <span>Confidence Level</span>
+                <b id="confText">0%</b>
+              </div>
+
+              <div class="bar">
+                <div class="bar-fill" id="confBar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Detailed Probabilities</h3>
+
+        <div class="prob">
+          <div class="prob-row">
+            <span>✨ Fresh</span>
+            <b id="freshText">0%</b>
+          </div>
+          <div class="bar">
+            <div class="bar-fill" id="freshBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="prob">
+          <div class="prob-row">
+            <span>🍂 Rotten</span>
+            <b id="rottenText">0%</b>
+          </div>
+          <div class="bar">
+            <div class="bar-fill danger" id="rottenBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="tip">
+          <b>💡 Pro Tip</b>
+          <p>For best results, ensure the fruit is well-lit and clearly visible. Avoid shadows and blurry photos.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      // เอาคลาส active ออกจากปุ่มและหน้าทั้งหมด
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(view => view.classList.remove('active'));
+
+      // ใส่คลาส active ให้ปุ่มที่โดนกด และหน้าที่จะแสดง
+      if (tabName === 'upload') {
+        document.querySelectorAll('.tab-btn')[0].classList.add('active');
+        document.getElementById('uploadView').classList.add('active');
+      } else if (tabName === 'camera') {
+        document.querySelectorAll('.tab-btn')[1].classList.add('active');
+        document.getElementById('cameraView').classList.add('active');
+      }
+    }
+  </script>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,321 @@
+:root{
+  --bg:#f5f7fb;
+  --card:#ffffff;
+  --text:#0f172a;
+  --muted:#64748b;
+
+  --green:#16a34a;
+  --greenSoft:#e9f8ef;
+
+  --red:#ef4444;
+
+  --border:#e5e7eb;
+
+  --blue:#3b82f6;
+  --shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+*{
+box-sizing:border-box;
+font-family:system-ui,Segoe UI,Tahoma;
+}
+
+body{
+margin:0;
+background:linear-gradient(135deg,#f5f7fb,#eef2ff);
+color:var(--text);
+}
+
+.wrap{
+max-width:1150px;
+margin:30px auto;
+padding:0 16px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.card{
+background:var(--card);
+border:1px solid var(--border);
+border-radius:18px;
+padding:20px;
+box-shadow:var(--shadow);
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-3px);
+box-shadow:0 15px 35px rgba(0,0,0,.12);
+}
+
+h2{
+margin:0 0 12px 0;
+font-size:20px;
+}
+
+h3{
+margin:18px 0 10px 0;
+color:var(--muted);
+font-size:15px;
+font-weight:700;
+}
+
+.header-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+/* chips */
+
+.chips{
+display:flex;
+gap:8px;
+margin-bottom:12px;
+flex-wrap:wrap
+}
+
+.chip{
+padding:6px 12px;
+border-radius:999px;
+font-size:13px;
+border:1px solid var(--border);
+background:#fff;
+font-weight:600;
+}
+
+.chip.apple{background:#eef2ff;}
+.chip.banana{background:#fff7ed;}
+.chip.orange{background:#ecfeff;}
+
+/* drop zone */
+
+.drop{
+border:2px dashed var(--border);
+border-radius:14px;
+padding:22px;
+text-align:center;
+background:#fff;
+transition:.3s;
+}
+
+.drop:hover{
+border-color:var(--blue);
+background:#f8fafc;
+}
+
+.drop-inner .icon{
+font-size:32px;
+margin-bottom:8px;
+}
+
+.drop-inner p{
+margin:0 0 8px 0;
+color:var(--muted);
+}
+
+.drop-inner small{
+display:block;
+margin-top:8px;
+color:var(--muted);
+}
+
+/* preview */
+
+.preview{
+margin:14px 0;
+display:flex;
+flex-direction:column;
+gap:10px;
+align-items:flex-start;
+}
+
+.preview img{
+max-width:100%;
+border-radius:14px;
+border:1px solid var(--border);
+display:none;
+box-shadow:var(--shadow);
+}
+
+/* buttons */
+
+.btn{
+border:1px solid var(--border);
+background:#fff;
+border-radius:10px;
+padding:10px 14px;
+cursor:pointer;
+font-weight:700;
+transition:.2s;
+}
+
+.btn:hover{
+transform:translateY(-1px);
+box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+
+.btn.primary{
+width:100%;
+background:linear-gradient(90deg,#22c55e,#16a34a);
+border:none;
+color:#fff;
+padding:12px;
+font-size:15px;
+}
+
+.btn.primary:disabled{
+opacity:.5;
+cursor:not-allowed;
+}
+
+.btn.danger{
+background:#fff;
+border-color:#fecaca;
+color:#b91c1c;
+}
+
+/* result */
+
+.result-card{
+background:var(--greenSoft);
+border:1px solid #bbf7d0;
+border-radius:14px;
+padding:14px;
+margin-top:10px;
+}
+
+.row{
+display:flex;
+gap:12px;
+align-items:flex-start;
+}
+
+.grow{
+flex:1
+}
+
+.check{
+width:30px;
+height:30px;
+border-radius:10px;
+background:#dcfce7;
+color:var(--green);
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:900;
+}
+
+.title{
+font-weight:900;
+font-size:18px;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.badge{
+background:var(--green);
+color:#fff;
+border-radius:999px;
+padding:4px 10px;
+font-size:13px;
+}
+
+.badge.red{
+background:var(--red);
+}
+
+.badge.live{
+background:#0ea5e9;
+}
+
+.sub{
+margin-top:8px;
+color:var(--muted);
+display:flex;
+justify-content:space-between;
+gap:10px;
+}
+
+/* progress bar */
+
+.bar{
+height:10px;
+border-radius:999px;
+background:#e5e7eb;
+overflow:hidden;
+margin-top:8px;
+}
+
+.bar-fill{
+height:100%;
+background:linear-gradient(90deg,#22c55e,#16a34a);
+width:0%;
+transition:width .6s ease;
+}
+
+.bar-fill.danger{
+background:linear-gradient(90deg,#f87171,#ef4444);
+}
+
+/* probability */
+
+.prob{
+background:#fff;
+border:1px solid var(--border);
+border-radius:14px;
+padding:12px;
+margin-top:10px;
+}
+
+.prob-row{
+display:flex;
+justify-content:space-between;
+color:var(--muted);
+font-weight:800;
+}
+
+/* tip */
+
+.tip{
+margin-top:14px;
+padding:12px;
+border-radius:14px;
+background:#ecfeff;
+border:1px solid #a5f3fc;
+}
+
+.tip p{
+margin:6px 0 0;
+color:var(--muted);
+}
+
+/* camera */
+
+.camera-view video{
+width:100%;
+border-radius:14px;
+border:1px solid var(--border);
+margin-top:10px;
+}
+
+.camera-hint{
+font-size:13px;
+color:var(--muted);
+margin-top:6px;
+}
+
+/* responsive */
+
+@media (max-width: 900px){
+.grid{
+grid-template-columns:1fr;
+}
+}
+
